@@ -1,0 +1,200 @@
+@import url('https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&display=swap');
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Source Sans 3', sans-serif;
+    color: #222;
+    background: #fff;
+}
+
+.container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 24px 20px;
+}
+
+a {
+    color: #2196f3;
+    text-decoration: none;
+}
+
+.bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.brand {
+    color: #222;
+    font-size: 18px;
+}
+
+.site-title {
+    font-size: 38px;
+    font-weight: 400;
+    margin: 0;
+}
+
+.center {
+    text-align: center;
+}
+
+h1 {
+    font-weight: 400;
+    font-size: 44px;
+    margin: 24px 0 8px;
+}
+
+input,
+textarea,
+select,
+summary,
+.btn {
+    font: inherit;
+    color: #222;
+    background: #fff;
+    border: 1px solid #222;
+    padding: 9px 10px;
+}
+
+.btn {
+    display: inline-block;
+    cursor: pointer;
+    padding: 10px 32px;
+}
+
+.btn:disabled {
+    opacity: .5;
+    cursor: default;
+}
+
+.search {
+    border-radius: 20px;
+    width: 200px;
+}
+
+.tools {
+    justify-content: flex-end;
+    align-items: flex-start;
+    margin: 14px 0;
+}
+
+details {
+    position: relative;
+}
+
+summary {
+    width: 170px;
+    cursor: pointer;
+}
+
+.menu {
+    position: absolute;
+    right: 0;
+    width: 230px;
+    background: #fff;
+    border: 1px solid #222;
+    padding: 10px;
+    display: grid;
+    gap: 8px;
+    z-index: 1;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px 24px;
+}
+
+.card {
+    border: 1px solid #222;
+    padding: 12px;
+    color: #222;
+    overflow-wrap: anywhere;
+}
+
+.card h2 {
+    font-weight: 400;
+    font-size: 28px;
+    margin: 4px 0;
+}
+
+.meta {
+    font-size: 14px;
+    color: #444;
+}
+
+.pager {
+    margin-top: 18px;
+    font-size: 22px;
+    color: #999;
+}
+
+.content {
+    white-space: pre-line;
+    line-height: 1.5;
+    font-size: 18px;
+    margin: 32px 0;
+    overflow-wrap: anywhere;
+}
+
+.stack {
+    display: grid;
+    gap: 22px;
+    margin-top: 24px;
+}
+
+.stack input,
+.stack textarea {
+    width: 100%;
+}
+
+.stack .btn {
+    justify-self: center;
+}
+
+.narrow {
+    max-width: 240px;
+    margin: 24px auto;
+    gap: 16px;
+}
+
+.actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+}
+
+.comment {
+    border-bottom: 1px solid #ccc;
+    padding: 10px 0;
+}
+
+.comment .btn {
+    padding: 4px 14px;
+    font-size: 14px;
+}
+
+footer {
+    text-align: center;
+    font-size: 14px;
+    color: #777;
+    padding: 24px;
+}
+
+@media (max-width: 700px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    h1,
+    .site-title {
+        font-size: 30px;
+    }
+}

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/navbar :: head('My Blog Application')}"></head>
+<body>
+<div class="container">
+    <form th:action="@{/}" method="get">
+        <div class="bar">
+            <h1 class="site-title">My Blog Application</h1>
+            <div class="bar">
+                <input class="search" type="search" name="search" placeholder="Search" th:value="${search}">
+                <a th:href="@{/login}">Login</a>
+            </div>
+        </div>
+        <div class="bar tools">
+            <a class="btn" th:href="@{/posts/create}">New post</a>
+            <details>
+                <summary>Filter</summary>
+                <div class="menu">
+                    <input name="author" placeholder="Author">
+                    <input name="tag" placeholder="Tag">
+                    <input type="date" name="publishedDate">
+                    <button class="btn">Apply</button>
+                </div>
+            </details>
+            <input type="hidden" name="sortField" value="publishedAt">
+            <select name="order" onchange="this.form.submit()">
+                <option value="desc" th:selected="${order == 'desc'}">Sort: newest first</option>
+                <option value="asc" th:selected="${order == 'asc'}">Sort: oldest first</option>
+            </select>
+        </div>
+    </form>
+
+    <p th:if="${page.empty}">No posts yet. Click "New post" to write one.</p>
+    <div class="grid">
+        <div class="card" th:each="post : ${page.content}">
+            <a th:href="@{/posts/{id}(id=${post.id})}"><h2 th:text="${post.title}">Title</h2></a>
+            <div class="meta" th:text="|${post.author}, ${#temporals.format(post.publishedAt, 'dd/MM/yyyy')}|"></div>
+            <p th:text="${post.excerpt}">Excerpt</p>
+            <div class="tags">
+                <a class="tag" th:each="tag : ${post.tags}" th:text="${tag.name}"
+                   th:href="@{/(tagId=${tag.id})}">tag</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="bar pager">
+        <a th:if="${page.hasPrevious()}"
+           th:href="@{/(start=${start - limit}, limit=${limit}, sortField=${sortField}, order=${order}, search=${search})}">&lt; Previous</a>
+        <span th:unless="${page.hasPrevious()}" style="color:#999">&lt; Previous</span>
+        <span class="note" th:text="|Page ${page.number + 1} of ${page.totalPages == 0 ? 1 : page.totalPages}|"></span>
+        <a th:if="${page.hasNext()}"
+           th:href="@{/(start=${start + limit}, limit=${limit}, sortField=${sortField}, order=${order}, search=${search})}">Next &gt;</a>
+        <span th:unless="${page.hasNext()}" style="color:#999">Next &gt;</span>
+    </div>
+</div>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>
