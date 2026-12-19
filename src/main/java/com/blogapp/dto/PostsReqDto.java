@@ -1,92 +1,48 @@
 package com.blogapp.dto;
 
-import jakarta.persistence.Column;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import lombok.Getter;
+import lombok.Setter;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
+@Getter
+@Setter
 public class PostsReqDto {
-//    private Long id;
+
+    @NotBlank(message = "Title is required")
+    @Size(max = 255, message = "Title must be at most 255 characters")
     private String title;
-    private String excerpt;
+
+    @NotBlank(message = "Content is required")
     private String content;
+
+    @NotBlank(message = "Author is required")
+    @Size(max = 255, message = "Author must be at most 255 characters")
     private String author;
-    private LocalDateTime published_at;
-    private Boolean is_published;
-//    private LocalDateTime created_at;
-//    private LocalDateTime updated_at;
+
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
+    private LocalDateTime publishedAt;
+
+    private Boolean isPublished = false;
 
 
-    public String getExcerpt() {
-        return excerpt;
-    }
-
-    public void setExcerpt(String excerpt) {
-        this.excerpt = excerpt;
-    }
-
-//    public LocalDateTime getCreated_at() {
-//        return created_at;
-//    }
-//
-//    public void setCreated_at(LocalDateTime created_at) {
-//        this.created_at = created_at;
-//    }
-
-//    public Long getId() {
-//        return id;
-//    }
-//
-//    public void setId(Long id) {
-//        this.id = id;
-//    }
-
-    public String getTitle() {
-        return title;
-    }
-
-    public void setTitle(String title) {
-        this.title = title;
-    }
-
-    public String getContent() {
-        return content;
-    }
-
-    public void setContent(String content) {
-        this.content = content;
-    }
-
-    public String getAuthor() {
-        return author;
-    }
-
-    public void setAuthor(String author) {
-        this.author = author;
-    }
-
-    public LocalDateTime getPublished_at() {
-        return published_at;
-    }
-
-    public void setPublished_at(LocalDateTime published_at) {
-        this.published_at = published_at;
-    }
-
-    public Boolean getIs_published() {
-        return is_published;
-    }
-
-    public void setIs_published(Boolean is_published) {
-        this.is_published = is_published;
-    }
-
-//    public LocalDateTime getUpdated_at() {
-//        return updated_at;
-//    }
-//
-//    public void setUpdated_at(LocalDateTime updated_at) {
-//        this.updated_at = updated_at;
-//    }
+    private Set<Long> tagIds = new HashSet<>();
 
 
+    private List<@Size(max = 255, message = "Tag name must be at most 255 characters") String> newTagNames
+            = new ArrayList<>();
+
+    // Text typed in the "Add New Tag" box (never saved)
+    @Size(max = 255, message = "Tag name must be at most 255 characters")
+    private String newTagInput = "";
+
+    // Keyword typed in the tag search box inside the dropdown (never saved)
+    private String tagSearch = "";
 }

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Create Tag</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<div th:replace="~{fragments/messages :: messages}"></div>
+
+<h2>Create Tag</h2>
+<form th:action="@{/tags}" th:object="${tagForm}" method="post">
+    <p>
+        <label>Name</label><br/>
+        <input type="text" th:field="*{name}"/>
+        <span class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+    </p>
+    <p>
+        <button type="submit">Save</button>
+        <a th:href="@{/tags}">Cancel</a>
+    </p>
+</form>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

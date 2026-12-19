@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="postForm">
+
+    <form id="postForm" th:action="@{${formAction}}" th:object="${postForm}" method="post">
+
+
+        <button type="submit" class="default-submit" tabindex="-1" aria-hidden="true"
+                th:formaction="@{${refreshAction}}">Refresh</button>
+
+        <p class="error" th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
+
+        <p>
+            <label>Title</label><br/>
+            <input type="text" th:field="*{title}" size="60"/>
+            <span class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></span>
+        </p>
+
+        <p>
+            <label>Content</label><br/>
+            <textarea th:field="*{content}" rows="10" cols="60"></textarea>
+            <span class="error" th:if="${#fields.hasErrors('content')}" th:errors="*{content}"></span>
+            <br/><small>The excerpt is created automatically from the first 50 words.</small>
+        </p>
+
+        <p>
+            <label>Author</label><br/>
+            <input type="text" th:field="*{author}" size="40"/>
+            <span class="error" th:if="${#fields.hasErrors('author')}" th:errors="*{author}"></span>
+        </p>
+
+        <p>
+            <label>Published date and time</label><br/>
+            <input type="datetime-local" th:field="*{publishedAt}"/>
+            <span class="error" th:if="${#fields.hasErrors('publishedAt')}" th:errors="*{publishedAt}"></span>
+            <br/><small>Leave empty to use the current time when publishing.</small>
+        </p>
+
+        <p>
+            <label><input type="checkbox" th:field="*{isPublished}"/> Publish (unchecked = save as draft)</label>
+        </p>
+
+
+        <div class="tag-section">
+            <strong>Tags</strong>
+
+            <details class="tag-dropdown" th:open="${!#strings.isEmpty(postForm.tagSearch)}">
+                <summary>Search or select existing tags &#9660;</summary>
+                <div class="tag-dropdown-body">
+                    <p>
+                        <input type="text" th:field="*{tagSearch}" placeholder="Search tags..."/>
+                        <button type="submit" th:formaction="@{${refreshAction}}">Search</button>
+                    </p>
+
+                    <p th:if="${#lists.isEmpty(matchingTags)}">No matching tags.</p>
+
+                    <label class="tag-row" th:each="tag : ${matchingTags}">
+                        <input type="checkbox" th:field="*{tagIds}" th:value="${tag.id}"/>
+                        <span th:text="${tag.name}"></span>
+                    </label>
+
+                    <th:block th:each="tag : ${selectedTags}">
+                        <input type="hidden" name="tagIds" th:value="${tag.id}"
+                               th:unless="${matchingTagIds.contains(tag.id)}"/>
+                    </th:block>
+
+                    <p>
+                        <button type="submit" th:formaction="@{${refreshAction}}">Update Selected Tags</button>
+                    </p>
+                </div>
+            </details>
+
+            <p class="selected-tags">
+                <strong>Selected Tags:</strong>
+
+                <span class="chip" th:each="tag : ${selectedTags}">
+                    <span th:text="${tag.name}">Java</span>
+                    <button type="submit" class="chip-remove" title="Remove tag"
+                            th:formaction="@{${refreshAction}}"
+                            name="removeTagId" th:value="${tag.id}">&times;</button>
+                </span>
+
+                <span class="chip" th:each="newName : ${postForm.newTagNames}">
+                    <span th:text="${newName}">Thymeleaf</span>
+                    <button type="submit" class="chip-remove" title="Remove tag"
+                            th:formaction="@{${refreshAction}}"
+                            name="removeNewTag" th:value="${newName}">&times;</button>
+                </span>
+
+                <span th:if="${#lists.isEmpty(selectedTags) and #lists.isEmpty(postForm.newTagNames)}">None</span>
+            </p>
+
+            <p>
+                <label><strong>Add New Tag:</strong></label><br/>
+                <input type="text" th:field="*{newTagInput}" maxlength="255" placeholder="Enter new tag name"/>
+                <button type="submit" th:formaction="@{${refreshAction}}">Add</button>
+                <span class="error" th:if="${#fields.hasErrors('newTagInput')}" th:errors="*{newTagInput}"></span>
+            </p>
+
+            <input type="hidden" th:each="newName, stat : ${postForm.newTagNames}"
+                   th:name="|newTagNames[${stat.index}]|" th:value="${newName}"/>
+            <span class="error" th:if="${#fields.hasErrors('newTagNames*')}" th:errors="*{newTagNames*}"></span>
+        </div>
+
+        <p>
+            <button type="submit">Save</button>
+            <a th:href="@{/}">Cancel</a>
+        </p>
+    </form>
+</div>
+</body>
+</html>

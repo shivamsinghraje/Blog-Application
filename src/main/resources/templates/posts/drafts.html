@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Drafts</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<div th:replace="~{fragments/messages :: messages}"></div>
+
+<h2>Draft Posts</h2>
+<p>Drafts are not visible to readers. Edit a draft and tick "Publish" to make it public.</p>
+<p th:if="${#lists.isEmpty(drafts)}">No drafts.</p>
+
+<table th:unless="${#lists.isEmpty(drafts)}">
+    <thead>
+    <tr><th>Title</th><th>Author</th><th>Last updated</th><th>Tags</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+    <tr th:each="draft : ${drafts}">
+        <td th:text="${draft.title}">Title</td>
+        <td th:text="${draft.author}">Author</td>
+        <td th:text="${#temporals.format(draft.updatedAt, 'dd MMM yyyy, HH:mm')}">Date</td>
+        <td>
+            <span class="tag" th:each="tag : ${draft.tags}" th:text="${tag.name}">tag</span>
+        </td>
+        <td>
+            <a th:href="@{|/posts/${draft.id}/edit|}">Edit</a>
+            <form th:action="@{|/posts/${draft.id}/delete|}" method="post" class="inline"
+                  onsubmit="return confirm('Delete this draft?');">
+                <button type="submit">Delete</button>
+            </form>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

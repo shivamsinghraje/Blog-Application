@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Edit Comment</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<div th:replace="~{fragments/messages :: messages}"></div>
+
+<h2>Edit Comment</h2>
+<form th:action="@{|/comments/${commentId}/update|}" th:object="${commentForm}" method="post">
+    <p>
+        <label>Name</label><br/>
+        <input type="text" th:field="*{name}"/>
+        <span class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+    </p>
+    <p>
+        <label>Email</label><br/>
+        <input type="text" th:field="*{email}"/>
+        <span class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+    </p>
+    <p>
+        <label>Comment</label><br/>
+        <textarea th:field="*{comment}" rows="4" cols="50"></textarea>
+        <span class="error" th:if="${#fields.hasErrors('comment')}" th:errors="*{comment}"></span>
+    </p>
+    <p>
+        <button type="submit">Update Comment</button>
+        <a th:href="@{|/posts/${postId}|}">Cancel</a>
+    </p>
+</form>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

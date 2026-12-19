@@ -1,84 +1,92 @@
-    package com.blogapp.mapper;
+package com.blogapp.mapper;
 
-    import com.blogapp.dto.PostsReqDto;
-    import com.blogapp.dto.PostsResDto;
-    import com.blogapp.entity.Post;
-    import org.springframework.stereotype.Component;
+import com.blogapp.dto.PostsReqDto;
+import com.blogapp.dto.PostsResDto;
+import com.blogapp.entity.Post;
+import com.blogapp.entity.Tag;
+import org.springframework.stereotype.Component;
 
-    import java.util.List;
-    import java.util.Optional;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
-    @Component
-    public class PostMapper {
+@Component
+public class PostMapper {
 
-        // Entity -> Response DTO (single post)
-        public PostsResDto toPostResDto(Post post) {
+    private final TagMapper tagMapper;
+    private final CommentMapper commentMapper;
 
-            PostsResDto dto = new PostsResDto();
-
-            dto.setId(post.getId());
-            dto.setAuthor(post.getAuthor());
-            dto.setContent(post.getContent());
-            dto.setExcerpt(post.getExcerpt());
-            dto.setTitle(post.getTitle());
-            dto.setUpdated_at(post.getUpdated_at());
-            dto.setCreated_at(post.getCreated_at());
-            dto.setIs_published(post.getIs_published());
-            dto.setPublished_at(post.getPublished_at());
-
-            return dto;
-        }
-
-
-
-        // Entity List -> DTO List
-        public List<PostsResDto> toPostResDtoList(List<Post> posts) {
-
-            return posts.stream()
-                    .map(this::toPostResDto)
-                    .toList();
-        }
-
-
-        // Entity List -> DTO Optinal
-        public Optional<PostsResDto> toPostResDtoOptional(Optional<Post> posts){
-            return posts.map(this::toPostResDto);
-        }
-
-
-
-        // Request DTO -> Entity
-        public Post toPost(PostsReqDto postsReqDto){
-
-            Post post = new Post();
-
-            post.setAuthor(postsReqDto.getAuthor());
-            post.setContent(postsReqDto.getContent());
-//            post.setId(postsReqDto.getId());
-            post.setTitle(postsReqDto.getTitle());
-//            post.setCreated_at(postsReqDto.getCreated_at());
-            post.setExcerpt(postsReqDto.getExcerpt());
-            post.setIs_published(postsReqDto.getIs_published());
-//            post.setUpdated_at(postsReqDto.getUpdated_at());
-            post.setPublished_at(postsReqDto.getPublished_at());
-
-            return post;
-        }
-
-
-        // Entity -> Request DTO
-        public PostsReqDto toPostReqDto(Post post) {
-
-            PostsReqDto dto = new PostsReqDto();
-
-            dto.setTitle(post.getTitle());
-            dto.setExcerpt(post.getExcerpt());
-            dto.setContent(post.getContent());
-            dto.setAuthor(post.getAuthor());
-            dto.setPublished_at(post.getPublished_at());
-            dto.setIs_published(post.getIs_published());
-
-            return dto;
-        }
-
+    public PostMapper(TagMapper tagMapper, CommentMapper commentMapper) {
+        this.tagMapper = tagMapper;
+        this.commentMapper = commentMapper;
     }
+
+    public PostsResDto toPostResDto(Post post) {
+
+        PostsResDto dto = new PostsResDto();
+
+        dto.setId(post.getId());
+        dto.setAuthor(post.getAuthor());
+        dto.setContent(post.getContent());
+        dto.setExcerpt(post.getExcerpt());
+        dto.setTitle(post.getTitle());
+        dto.setUpdatedAt(post.getUpdatedAt());
+        dto.setCreatedAt(post.getCreatedAt());
+        dto.setIsPublished(post.getIsPublished());
+        dto.setPublishedAt(post.getPublishedAt());
+        dto.setTags(tagMapper.toTagResDtoList(post.getTags()));
+
+        return dto;
+    }
+
+    public PostsResDto toPostResDtoWithComments(Post post) {
+
+        PostsResDto dto = toPostResDto(post);
+        dto.setComments(commentMapper.toCommentResDtoList(post.getComments()));
+
+        return dto;
+    }
+
+    public List<PostsResDto> toPostResDtoList(List<Post> posts) {
+
+        return posts.stream()
+                .map(this::toPostResDto)
+                .toList();
+    }
+
+    public Post toPost(PostsReqDto postsReqDto) {
+
+        Post post = new Post();
+        updatePostFields(post, postsReqDto);
+
+        return post;
+    }
+
+    public void updatePostFields(Post post, PostsReqDto dto) {
+
+        post.setTitle(dto.getTitle().trim());
+        post.setContent(dto.getContent());
+        post.setAuthor(dto.getAuthor().trim());
+        post.setIsPublished(Boolean.TRUE.equals(dto.getIsPublished()));
+        post.setPublishedAt(dto.getPublishedAt());
+    }
+
+    public PostsReqDto toPostReqDto(Post post) {
+
+        PostsReqDto dto = new PostsReqDto();
+
+        dto.setTitle(post.getTitle());
+        dto.setContent(post.getContent());
+        dto.setAuthor(post.getAuthor());
+        dto.setPublishedAt(post.getPublishedAt());
+        dto.setIsPublished(post.getIsPublished());
+
+        Set<Long> tagIds = new HashSet<>();
+        for (Tag tag : post.getTags()) {
+            tagIds.add(tag.getId());
+        }
+        dto.setTagIds(tagIds);
+
+        return dto;
+    }
+}

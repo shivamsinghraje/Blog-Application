@@ -1,46 +1,74 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/navbar :: head(${post.title})}"></head>
+<head>
+    <meta charset="UTF-8"/>
+    <title th:text="${post.title}">Post</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
 <body>
-<div class="container">
-    <nav th:replace="~{fragments/navbar :: navbar}"></nav>
-    <div class="center">
-        <h1 th:text="${post.title}">Blog post title</h1>
-        <div th:text="|${post.author}, ${#temporals.format(post.publishedAt, 'dd/MM/yyyy HH:mm')}|"></div>
-        <div class="tags center">
-            <a class="tag" th:each="tag : ${post.tags}" th:text="${tag.name}" th:href="@{/(tagId=${tag.id})}">tag</a>
-        </div>
-    </div>
-    <div class="content" th:text="${post.content}"></div>
+<div th:replace="~{fragments/header :: header}"></div>
+<div th:replace="~{fragments/messages :: messages}"></div>
 
-    <div class="actions">
-        <a class="btn" th:href="@{/posts/{id}/edit(id=${post.id})}">Edit</a>
-        <form th:action="@{/posts/{id}(id=${post.id})}" th:method="delete" onsubmit="return confirm('Delete this post?')">
-            <button class="btn">Delete</button>
-        </form>
-    </div>
+<h2 th:text="${post.title}">Title</h2>
+<p class="meta">
+    By <span th:text="${post.author}">Author</span>
+    | <span th:text="${#temporals.format(post.publishedAt, 'dd MMM yyyy, HH:mm')}">Date</span>
+</p>
+<p class="meta">
+    Tags:
+    <span class="tag" th:each="tag : ${post.tags}" th:text="${tag.name}">tag</span>
+    <span th:if="${#lists.isEmpty(post.tags)}">none</span>
+</p>
 
-    <h2 th:text="|Comments (${#lists.size(post.comments)})|">Comments</h2>
-    <form class="stack" th:action="@{/posts/{id}/comments(id=${post.id})}" method="post">
-        <input type="hidden" name="postId" th:value="${post.id}">
-        <input name="name" placeholder="Name" required>
-        <input type="email" name="email" placeholder="Email" required>
-        <textarea name="comment" rows="4" placeholder="Write a comment" required></textarea>
-        <button class="btn">Add comment</button>
+<div class="content" th:text="${post.content}">Content</div>
+
+<p>
+    <a th:href="@{|/posts/${post.id}/edit|}">Edit Post</a> |
+    <a th:href="@{/}">Back to list</a>
+</p>
+<form th:action="@{|/posts/${post.id}/delete|}" method="post"
+      onsubmit="return confirm('Delete this post and all its comments?');">
+    <button type="submit">Delete Post</button>
+</form>
+
+<hr/>
+<h3 th:text="'Comments (' + ${#lists.size(post.comments)} + ')'">Comments</h3>
+<p th:if="${#lists.isEmpty(post.comments)}">No comments yet.</p>
+
+<div class="comment" th:each="comment : ${post.comments}">
+    <p>
+        <strong th:text="${comment.name}">Name</strong>
+        (<span th:text="${comment.email}">email</span>)
+        <span class="meta" th:text="${#temporals.format(comment.createdAt, 'dd MMM yyyy, HH:mm')}">Date</span>
+    </p>
+    <p th:text="${comment.comment}">Comment</p>
+    <a th:href="@{|/comments/${comment.id}/edit|}">Edit</a>
+    <form th:action="@{|/comments/${comment.id}/delete|}" method="post" class="inline"
+          onsubmit="return confirm('Delete this comment?');">
+        <button type="submit">Delete</button>
     </form>
-
-    <p th:if="${#lists.isEmpty(post.comments)}" class="note">No comments yet. Be the first to comment.</p>
-    <div class="comment" th:each="c : ${post.comments}">
-        <strong th:text="${c.name}">Name</strong>
-        <span class="meta" th:text="|${c.email}, ${#temporals.format(c.createdAt, 'dd/MM/yyyy HH:mm')}|"></span>
-        <p th:text="${c.comment}">Comment</p>
-        <a class="btn" th:href="@{/comments/{id}/edit(id=${c.id})}">Edit</a>
-        <form class="inline" th:action="@{/comments/{id}(id=${c.id})}" th:method="delete"
-              onsubmit="return confirm('Delete this comment?')">
-            <button class="btn">Delete</button>
-        </form>
-    </div>
 </div>
-<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<h3>Add a comment</h3>
+<form th:action="@{|/posts/${post.id}/comments|}" th:object="${commentForm}" method="post">
+    <p>
+        <label>Name</label><br/>
+        <input type="text" th:field="*{name}"/>
+        <span class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+    </p>
+    <p>
+        <label>Email</label><br/>
+        <input type="text" th:field="*{email}"/>
+        <span class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+    </p>
+    <p>
+        <label>Comment</label><br/>
+        <textarea th:field="*{comment}" rows="4" cols="50"></textarea>
+        <span class="error" th:if="${#fields.hasErrors('comment')}" th:errors="*{comment}"></span>
+    </p>
+    <p><button type="submit">Add Comment</button></p>
+</form>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
 </body>
 </html>

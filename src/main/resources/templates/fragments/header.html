@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="header">
+    <h1><a th:href="@{/}" class="site-title">Blog Application</a></h1>
+    <nav>
+        <a th:href="@{/posts/create}">Create New Post</a> |
+        <a th:href="@{/drafts}">Drafts</a>
+    </nav>
+    <hr/>
+</header>
+</body>
+</html>

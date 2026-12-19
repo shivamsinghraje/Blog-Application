@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Error</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+
+<h2 th:text="${errorTitle}">Error</h2>
+<p class="error" th:text="${message}">Something went wrong.</p>
+<p><a th:href="@{/}">Back to home</a></p>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

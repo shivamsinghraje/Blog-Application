@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Tags</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<div th:replace="~{fragments/messages :: messages}"></div>
+
+<h2>Tags</h2>
+<p><a th:href="@{/tags/create}">Create Tag</a></p>
+<p th:if="${#lists.isEmpty(tags)}">No tags yet.</p>
+
+<table th:unless="${#lists.isEmpty(tags)}">
+    <thead><tr><th>ID</th><th>Name</th></tr></thead>
+    <tbody>
+    <tr th:each="tag : ${tags}">
+        <td th:text="${tag.id}">1</td>
+        <td th:text="${tag.name}">java</td>
+    </tr>
+    </tbody>
+</table>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>
