@@ -64,7 +64,7 @@ application-dev.properties
 application-dev.yml
 
 # Ignore application properties files
-application.properties
+#application.properties
 
 # OS generated files
 .DS_Store

@@ -2,16 +2,20 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
 
-<!--   filters: search, authors, tags, dates -->
-<th:block th:fragment="filters(f)">
+<!-- The applied search text -->
+<th:block th:fragment="search(f)">
     <input type="hidden" name="search" th:if="${!#strings.isEmpty(f.search)}" th:value="${f.search}"/>
-    <input type="hidden" name="author" th:each="authorName : ${f.author}" th:value="${authorName}"/>
+</th:block>
+
+<!-- Applied filters: authors, tags, published dates -->
+<th:block th:fragment="filters(f)">
+    <input type="hidden" name="authorId" th:each="id : ${f.authorId}" th:value="${id}"/>
     <input type="hidden" name="tagId" th:each="id : ${f.tagId}" th:value="${id}"/>
     <input type="hidden" name="publishedFrom" th:if="${f.publishedFrom != null}" th:value="${f.publishedFrom}"/>
     <input type="hidden" name="publishedTo" th:if="${f.publishedTo != null}" th:value="${f.publishedTo}"/>
 </th:block>
 
-<!-- Sorting: newest First -->
+<!-- Sorting: only written when it is not the default (newest first) -->
 <th:block th:fragment="sortOrder(f)">
     <input type="hidden" name="order" th:if="${f.order == 'asc'}" value="asc"/>
 </th:block>

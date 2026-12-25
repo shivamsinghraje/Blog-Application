@@ -1,6 +1,7 @@
 package com.blogapp.exception;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -18,7 +19,14 @@ public class GlobalExceptionHandler {
         return "error";
     }
 
-    // e.g. /posts/abc where a number is expected
+    @ExceptionHandler(AccessDeniedException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public String handleAccessDenied(AccessDeniedException ex, Model model) {
+        model.addAttribute("errorTitle", "Access Denied");
+        model.addAttribute("message", "You do not have permission to do that.");
+        return "error";
+    }
+
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public String handleBadArgument(MethodArgumentTypeMismatchException ex, Model model) {

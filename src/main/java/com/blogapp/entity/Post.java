@@ -34,9 +34,6 @@ public class Post {
     @Column(name = "content", nullable = false, columnDefinition = "TEXT")
     private String content;
 
-    @Column(name = "author", nullable = false)
-    private String author;
-
     @Column(name = "published_at")
     private LocalDateTime publishedAt;
 
@@ -51,7 +48,11 @@ public class Post {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-    //   posts table is the owner of the post_tags (junction table). (unidirectional)
+    // The author(user), Unidirectional(Post->User)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
     @ManyToMany
     @JoinTable(
             name = "post_tags",
@@ -60,7 +61,6 @@ public class Post {
     )
     private Set<Tag> tags = new HashSet<>();
 
-    // Post owns comments.post_id (unidirectional).
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "post_id", nullable = false)
     @OrderBy("createdAt ASC")

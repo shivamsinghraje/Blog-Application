@@ -1,11 +1,23 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <body>
 <header th:fragment="header">
     <h1><a th:href="@{/}" class="site-title">Blog Application</a></h1>
     <nav>
-        <a th:href="@{/posts/create}">Create New Post</a> |
-        <a th:href="@{/drafts}">Drafts</a>
+        <span sec:authorize="isAuthenticated()">
+            <a th:href="@{/posts/create}">Create New Post</a> |
+            <a th:href="@{/drafts}">Drafts</a> |
+            <span sec:authentication="name">user</span>
+            <span sec:authorize="hasRole('ADMIN')">(Admin)</span>
+            <form th:action="@{/logout}" method="post" class="inline">
+                <button type="submit">Logout</button>
+            </form>
+        </span>
+        <span sec:authorize="isAnonymous()">
+            <a th:href="@{/login}">Login</a> |
+            <a th:href="@{/register}">Register</a>
+        </span>
     </nav>
     <hr/>
 </header>

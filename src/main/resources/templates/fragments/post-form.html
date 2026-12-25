@@ -5,7 +5,7 @@
 
     <form id="postForm" th:action="@{${formAction}}" th:object="${postForm}" method="post">
 
-
+        <!-- First submit button: Enter in any text box refreshes the form (adds/searches tags). Hidden off-screen. -->
         <button type="submit" class="default-submit" tabindex="-1" aria-hidden="true"
                 th:formaction="@{${refreshAction}}">Refresh</button>
 
@@ -26,8 +26,9 @@
 
         <p>
             <label>Author</label><br/>
-            <input type="text" th:field="*{author}" size="40"/>
-            <span class="error" th:if="${#fields.hasErrors('author')}" th:errors="*{author}"></span>
+            <select th:field="*{authorId}" th:disabled="${!#authorization.expression('hasRole(''ADMIN'')')}">
+                <option th:each="a : ${authorOptions}" th:value="${a.id}" th:text="${a.name}"></option>
+            </select>
         </p>
 
         <p>
@@ -41,7 +42,7 @@
             <label><input type="checkbox" th:field="*{isPublished}"/> Publish (unchecked = save as draft)</label>
         </p>
 
-
+        <!-- ===== Tags (no JavaScript: every button below submits the form to the server) ===== -->
         <div class="tag-section">
             <strong>Tags</strong>
 

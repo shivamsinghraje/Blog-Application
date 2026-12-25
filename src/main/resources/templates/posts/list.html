@@ -1,170 +1,202 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8"/>
-    <title>Blog Posts</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>My Blog Application</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" th:href="@{/css/home.css}"/>
 </head>
 <body>
-<div th:replace="~{fragments/header :: header}"></div>
-<div th:replace="~{fragments/messages :: messages}"></div>
+<div class="page">
 
-<h2>Blog Posts</h2>
-
-<!-- Tag dropdown search  -->
-<form id="tagSearchForm" th:action="@{/}" method="get">
-    <th:block th:replace="~{fragments/hidden-fields :: filters(${filter})}"></th:block>
-    <th:block th:replace="~{fragments/hidden-fields :: sortOrder(${filter})}"></th:block>
-    <th:block th:replace="~{fragments/hidden-fields :: authorKeyword(${filter})}"></th:block>
-</form>
-
-<!-- Author dropdown search  -->
-<form id="authorSearchForm" th:action="@{/}" method="get">
-    <th:block th:replace="~{fragments/hidden-fields :: filters(${filter})}"></th:block>
-    <th:block th:replace="~{fragments/hidden-fields :: sortOrder(${filter})}"></th:block>
-    <th:block th:replace="~{fragments/hidden-fields :: tagKeyword(${filter})}"></th:block>
-</form>
-
-<!-- Filters: search, authors, tags, published dates -->
-<form th:action="@{/}" method="get" class="filter-box">
-    <p>
-        <label>Search:</label>
-        <input type="text" name="search" th:value="${filter.search}"/>
-    </p>
-    <p>
-        <label>Published from:</label>
-        <input type="date" name="publishedFrom" th:value="${filter.publishedFrom}"/>
-        <label>to:</label>
-        <input type="date" name="publishedTo" th:value="${filter.publishedTo}"/>
-    </p>
-
-    <!-- Author dropdown -->
-    <details class="tag-dropdown" th:open="${!#strings.isEmpty(filter.authorSearch)}">
-        <summary>
-            Authors &#9660;
-            <span th:if="${!#lists.isEmpty(filter.author)}"
-                  th:text="'(' + ${#lists.size(filter.author)} + ' selected)'"></span>
-        </summary>
-        <div class="tag-dropdown-body">
-            <p>
-                <input type="text" name="authorSearch" form="authorSearchForm"
-                       th:value="${filter.authorSearch}" placeholder="Search authors..."/>
-                <button type="submit" form="authorSearchForm">Search</button>
-            </p>
-
-            <p th:if="${#lists.isEmpty(matchingAuthors)}">No matching authors.</p>
-
-            <label class="tag-row" th:each="authorName : ${matchingAuthors}">
-                <input type="checkbox" name="author" th:value="${authorName}"
-                       th:checked="${filter.author.contains(authorName)}"/>
-                <span th:text="${authorName}"></span>
-            </label>
-
-            <th:block th:each="authorName : ${filter.author}">
-                <input type="hidden" name="author" th:value="${authorName}"
-                       th:unless="${matchingAuthorSet.contains(authorName)}"/>
-            </th:block>
-
-            <p><button type="submit">Apply Filters</button></p>
-        </div>
-    </details>
-
-    <p th:if="${!#lists.isEmpty(filter.author)}">
-        Selected authors:
-        <span class="tag" th:each="authorName : ${filter.author}" th:text="${authorName}">author</span>
-    </p>
-
-    <!-- Tag dropdown -->
-    <details class="tag-dropdown" th:open="${!#strings.isEmpty(filter.tagSearch)}">
-        <summary>
-            Tags &#9660;
-            <span th:if="${!#lists.isEmpty(selectedTags)}"
-                  th:text="'(' + ${#lists.size(selectedTags)} + ' selected)'"></span>
-        </summary>
-        <div class="tag-dropdown-body">
-            <p>
-                <input type="text" name="tagSearch" form="tagSearchForm"
-                       th:value="${filter.tagSearch}" placeholder="Search tags..."/>
-                <button type="submit" form="tagSearchForm">Search</button>
-            </p>
-
-            <p th:if="${#lists.isEmpty(matchingTags)}">No matching tags.</p>
-
-            <label class="tag-row" th:each="tag : ${matchingTags}">
-                <input type="checkbox" name="tagId" th:value="${tag.id}"
-                       th:checked="${filter.tagId.contains(tag.id)}"/>
-                <span th:text="${tag.name}"></span>
-            </label>
-
-            <th:block th:each="tag : ${selectedTags}">
-                <input type="hidden" name="tagId" th:value="${tag.id}"
-                       th:unless="${matchingTagIds.contains(tag.id)}"/>
-            </th:block>
-
-            <p><button type="submit">Apply Filters</button></p>
-        </div>
-    </details>
-
-    <p th:if="${!#lists.isEmpty(selectedTags)}">
-        Selected tags:
-        <span class="tag" th:each="tag : ${selectedTags}" th:text="${tag.name}">tag</span>
-    </p>
-
-    <th:block th:replace="~{fragments/hidden-fields :: sortOrder(${filter})}"></th:block>
-    <th:block th:replace="~{fragments/hidden-fields :: tagKeyword(${filter})}"></th:block>
-    <th:block th:replace="~{fragments/hidden-fields :: authorKeyword(${filter})}"></th:block>
-
-    <p>
-        <button type="submit">Apply Filters</button>
-        <a th:href="@{/}">Reset</a>
-    </p>
-</form>
-
-<!-- SORTING -->
-<form th:action="@{/}" method="get" class="filter-box">
-    <th:block th:replace="~{fragments/hidden-fields :: filters(${filter})}"></th:block>
-    <label>Sort by published date:</label>
-    <select name="order">
-        <option value="desc" th:selected="${filter.order == 'desc'}">Newest first</option>
-        <option value="asc" th:selected="${filter.order == 'asc'}">Oldest first</option>
-    </select>
-    <button type="submit">Sort</button>
-</form>
-
-<p th:text="${totalPosts} + ' post(s) found'"></p>
-<p th:if="${#lists.isEmpty(posts)}">No posts to show.</p>
-
-<div class="post" th:each="post : ${posts}">
-    <h3>
-        <a class="post-title" th:href="@{|/posts/${post.id}|}" th:text="${post.title}">Title</a>
-    </h3>
-    <p th:text="${post.excerpt}">Excerpt</p>
-    <p class="meta">
-        By <span th:text="${post.author}">Author</span>
-        | <span th:text="${#temporals.format(post.publishedAt, 'dd MMM yyyy, HH:mm')}">Date</span>
-    </p>
-    <p class="meta">
-        Tags:
-        <span class="tag" th:each="tag : ${post.tags}" th:text="${tag.name}">tag</span>
-        <span th:if="${#lists.isEmpty(post.tags)}">none</span>
-    </p>
-    <form th:action="@{|/posts/${post.id}/delete|}" method="post"
-          onsubmit="return confirm('Delete this post?');">
-        <button type="submit">Delete</button>
+    <!-- Empty forms used only by the "Search" buttons inside the two dropdowns -->
+    <form id="authorSearchForm" th:action="@{/}" method="get">
+        <th:block th:replace="~{fragments/hidden-fields :: search(${filter})}"></th:block>
+        <th:block th:replace="~{fragments/hidden-fields :: filters(${filter})}"></th:block>
+        <th:block th:replace="~{fragments/hidden-fields :: sortOrder(${filter})}"></th:block>
+        <th:block th:replace="~{fragments/hidden-fields :: tagKeyword(${filter})}"></th:block>
     </form>
+    <form id="tagSearchForm" th:action="@{/}" method="get">
+        <th:block th:replace="~{fragments/hidden-fields :: search(${filter})}"></th:block>
+        <th:block th:replace="~{fragments/hidden-fields :: filters(${filter})}"></th:block>
+        <th:block th:replace="~{fragments/hidden-fields :: sortOrder(${filter})}"></th:block>
+        <th:block th:replace="~{fragments/hidden-fields :: authorKeyword(${filter})}"></th:block>
+    </form>
+
+    <!-- ===== Header: title, SEARCH, account links ===== -->
+    <header class="site-header">
+        <h1><a th:href="@{/}">My Blog Application</a></h1>
+
+        <div class="header-actions">
+            <form class="search-form" th:action="@{/}" method="get">
+                <input type="text" name="search" th:value="${filter.search}"
+                       placeholder="Search title, content, author, tag" aria-label="Search posts"/>
+                <button class="btn" type="submit">Search</button>
+                <th:block th:replace="~{fragments/hidden-fields :: filters(${filter})}"></th:block>
+                <th:block th:replace="~{fragments/hidden-fields :: sortOrder(${filter})}"></th:block>
+            </form>
+
+            <div class="account" sec:authorize="isAuthenticated()">
+                <a class="link" th:href="@{/posts/create}">+ New Post</a>
+                <a class="link" th:href="@{/drafts}">Drafts</a>
+                <span class="user">
+                    <span sec:authentication="name">user</span>
+                    <span sec:authorize="hasRole('ADMIN')">(Admin)</span>
+                </span>
+                <form class="inline-form" th:action="@{/logout}" method="post">
+                    <button class="btn" type="submit">Logout</button>
+                </form>
+            </div>
+
+            <div class="account" sec:authorize="isAnonymous()">
+                <a class="link" th:href="@{/login}">Login</a>
+                <a class="link" th:href="@{/register}">Register</a>
+            </div>
+        </div>
+    </header>
+
+    <div th:replace="~{fragments/messages :: messages}"></div>
+
+    <!-- ===== Toolbar: FILTER (left) and SORT (right) ===== -->
+    <div class="toolbar">
+
+        <!-- FILTER: authors, tags, published from/to -->
+        <form class="filter-form" th:action="@{/}" method="get">
+            <th:block th:replace="~{fragments/hidden-fields :: search(${filter})}"></th:block>
+            <th:block th:replace="~{fragments/hidden-fields :: sortOrder(${filter})}"></th:block>
+            <th:block th:replace="~{fragments/hidden-fields :: tagKeyword(${filter})}"></th:block>
+            <th:block th:replace="~{fragments/hidden-fields :: authorKeyword(${filter})}"></th:block>
+
+            <!-- Authors dropdown -->
+            <details class="dropdown" th:open="${!#strings.isEmpty(filter.authorSearch)}">
+                <summary>
+                    <span>Authors<span th:if="${!#lists.isEmpty(filter.authorId)}"
+                                       th:text="' (' + ${#lists.size(filter.authorId)} + ')'"></span></span>
+                </summary>
+                <div class="dropdown-panel">
+                    <div class="dropdown-search">
+                        <input type="text" name="authorSearch" form="authorSearchForm"
+                               th:value="${filter.authorSearch}" placeholder="Search authors..."/>
+                        <button class="btn" type="submit" form="authorSearchForm">Search</button>
+                    </div>
+
+                    <p class="none" th:if="${#lists.isEmpty(matchingAuthors)}">No matching authors.</p>
+
+                    <label class="option" th:each="a : ${matchingAuthors}">
+                        <input type="checkbox" name="authorId" th:value="${a.id}"
+                               th:checked="${filter.authorId.contains(a.id)}"/>
+                        <span th:text="${a.name}"></span>
+                    </label>
+
+                    <!-- Selected authors hidden by the author search stay selected -->
+                    <th:block th:each="a : ${selectedAuthors}">
+                        <input type="hidden" name="authorId" th:value="${a.id}"
+                               th:unless="${matchingAuthorIds.contains(a.id)}"/>
+                    </th:block>
+
+                    <button class="btn apply" type="submit">Apply Filters</button>
+                </div>
+            </details>
+
+            <!-- Tags dropdown -->
+            <details class="dropdown" th:open="${!#strings.isEmpty(filter.tagSearch)}">
+                <summary>
+                    <span>Tags<span th:if="${!#lists.isEmpty(selectedTags)}"
+                                    th:text="' (' + ${#lists.size(selectedTags)} + ')'"></span></span>
+                </summary>
+                <div class="dropdown-panel">
+                    <div class="dropdown-search">
+                        <input type="text" name="tagSearch" form="tagSearchForm"
+                               th:value="${filter.tagSearch}" placeholder="Search tags..."/>
+                        <button class="btn" type="submit" form="tagSearchForm">Search</button>
+                    </div>
+
+                    <p class="none" th:if="${#lists.isEmpty(matchingTags)}">No matching tags.</p>
+
+                    <label class="option" th:each="tag : ${matchingTags}">
+                        <input type="checkbox" name="tagId" th:value="${tag.id}"
+                               th:checked="${filter.tagId.contains(tag.id)}"/>
+                        <span th:text="${tag.name}"></span>
+                    </label>
+
+                    <!-- Selected tags hidden by the tag search stay selected -->
+                    <th:block th:each="tag : ${selectedTags}">
+                        <input type="hidden" name="tagId" th:value="${tag.id}"
+                               th:unless="${matchingTagIds.contains(tag.id)}"/>
+                    </th:block>
+
+                    <button class="btn apply" type="submit">Apply Filters</button>
+                </div>
+            </details>
+
+            <!-- Published date range -->
+            <label class="date-field">From
+                <input type="date" name="publishedFrom" th:value="${filter.publishedFrom}"
+                       aria-label="Published from"/>
+            </label>
+            <label class="date-field">To
+                <input type="date" name="publishedTo" th:value="${filter.publishedTo}"
+                       aria-label="Published to"/>
+            </label>
+
+            <button class="btn" type="submit">Filter</button>
+        </form>
+
+        <!-- SORT: its own form; carries the applied search and filters -->
+        <form class="sort-form" th:action="@{/}" method="get">
+            <th:block th:replace="~{fragments/hidden-fields :: search(${filter})}"></th:block>
+            <th:block th:replace="~{fragments/hidden-fields :: filters(${filter})}"></th:block>
+            <select name="order" aria-label="Sort by published date">
+                <option value="desc" th:selected="${filter.order == 'desc'}">Newest first</option>
+                <option value="asc" th:selected="${filter.order == 'asc'}">Oldest first</option>
+            </select>
+            <button class="btn" type="submit">Sort</button>
+            <a class="link link-small" th:href="@{/}">Clear</a>
+        </form>
+    </div>
+
+    <p class="count" th:text="${totalPosts} + ' post(s) found'">0 post(s) found</p>
+
+    <!-- ===== Post cards ===== -->
+    <main class="grid">
+        <article class="card" th:each="p : ${posts}">
+            <h2><a th:href="@{/posts/{id}(id=${p.id})}" th:text="${p.title}">Title</a></h2>
+            <div class="meta">
+                <span th:text="${p.author}">Author</span>,
+                <span th:text="${#temporals.format(p.publishedAt, 'dd/MM/yyyy')}">18/08/2026</span>
+            </div>
+            <p class="excerpt" th:text="${p.excerpt}">Excerpt</p>
+
+            <div class="tags" th:unless="${#lists.isEmpty(p.tags)}">
+                <a th:each="t : ${p.tags}" th:href="@{/(tagId=${t.id})}" th:text="${t.name}">tag</a>
+            </div>
+
+            <!-- Only the owner or an admin sees Delete (the service enforces it as well) -->
+            <div class="card-actions" th:if="${p.canManage}">
+                <form th:action="@{/posts/{id}/delete(id=${p.id})}" method="post"
+                      onsubmit="return confirm('Delete this post?');">
+                    <button type="submit">Delete</button>
+                </form>
+            </div>
+        </article>
+
+        <p class="empty" th:if="${#lists.isEmpty(posts)}">No posts found.</p>
+    </main>
+
+    <!-- ===== Pagination (URLs are built in the controller and keep all applied parameters) ===== -->
+    <nav class="pager" th:if="${totalPages > 1}">
+        <a th:if="${hasPrevious}" th:href="@{${prevUrl}}">&lt; Previous</a>
+        <span th:unless="${hasPrevious}" class="disabled">&lt; Previous</span>
+
+        <span th:text="${currentPage} + ' / ' + ${totalPages}">1 / 2</span>
+
+        <a th:if="${hasNext}" th:href="@{${nextUrl}}">Next &gt;</a>
+        <span th:unless="${hasNext}" class="disabled">Next &gt;</span>
+    </nav>
+
 </div>
-
-<!-- Pagination  -->
-<div class="pagination">
-    <a th:if="${hasPrevious}" th:href="@{${prevUrl}}">Previous</a>
-    <span th:unless="${hasPrevious}">Previous</span>
-
-    <span th:text="'Page ' + ${currentPage} + ' of ' + ${totalPages}">Page 1 of 1</span>
-
-    <a th:if="${hasNext}" th:href="@{${nextUrl}}">Next</a>
-    <span th:unless="${hasNext}">Next</span>
-</div>
-
-<div th:replace="~{fragments/footer :: footer}"></div>
 </body>
 </html>

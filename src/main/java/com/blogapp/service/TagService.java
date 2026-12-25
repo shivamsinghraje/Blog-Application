@@ -31,10 +31,11 @@ public class TagService {
 
     @Transactional(readOnly = true)
     public List<TagResDto> getAllTags() {
+
         return searchTags("");
     }
 
-    // Tags whose name contains the keyword (case-insensitive), A-Z. Empty keyword = all tags.
+    // Tags whose name contains the keyword
     @Transactional(readOnly = true)
     public List<TagResDto> searchTags(String keyword) {
 

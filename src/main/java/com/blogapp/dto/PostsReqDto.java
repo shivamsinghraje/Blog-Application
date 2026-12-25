@@ -23,26 +23,20 @@ public class PostsReqDto {
     @NotBlank(message = "Content is required")
     private String content;
 
-    @NotBlank(message = "Author is required")
-    @Size(max = 255, message = "Author must be at most 255 characters")
-    private String author;
+    private Long authorId;
 
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
     private LocalDateTime publishedAt;
 
     private Boolean isPublished = false;
 
-
     private Set<Long> tagIds = new HashSet<>();
-
 
     private List<@Size(max = 255, message = "Tag name must be at most 255 characters") String> newTagNames
             = new ArrayList<>();
 
-    // Text typed in the "Add New Tag" box (never saved)
     @Size(max = 255, message = "Tag name must be at most 255 characters")
     private String newTagInput = "";
 
-    // Keyword typed in the tag search box inside the dropdown (never saved)
     private String tagSearch = "";
 }

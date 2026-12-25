@@ -5,11 +5,14 @@ import com.blogapp.dto.PostFilterDto;
 import com.blogapp.dto.PostsReqDto;
 import com.blogapp.dto.PostsResDto;
 import com.blogapp.dto.TagResDto;
+import com.blogapp.dto.UserResDto;
 import com.blogapp.service.PostService;
 import com.blogapp.service.TagService;
+import com.blogapp.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -27,18 +30,20 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-@Controller
+@Controller ("posts")
 public class PostController {
 
     private final PostService postService;
     private final TagService tagService;
+    private final UserService userService;
 
-    public PostController(PostService postService, TagService tagService) {
+    public PostController(PostService postService, TagService tagService, UserService userService) {
         this.postService = postService;
         this.tagService = tagService;
+        this.userService = userService;
     }
 
-    //  Home pages
+    // Public pages
     @GetMapping("/")
     public String listPosts(@ModelAttribute("filter") PostFilterDto filter,
                             BindingResult bindingResult,
@@ -54,20 +59,23 @@ public class PostController {
         int currentPage = page.getNumber() + 1;
         int limit = filter.getLimit();
 
-        // dropdown data : Tag
+
         List<TagResDto> matchingTags = tagService.searchTags(filter.getTagSearch());
         Set<Long> matchingTagIds = matchingTags.stream()
                 .map(TagResDto::getId)
                 .collect(Collectors.toSet());
 
-        // dropdown data : Author
-        List<String> matchingAuthors = postService.searchAuthors(filter.getAuthorSearch());
+        List<UserResDto> matchingAuthors = userService.searchPublishedAuthors(filter.getAuthorSearch());
+        Set<Long> matchingAuthorIds = matchingAuthors.stream()
+                .map(UserResDto::getId)
+                .collect(Collectors.toSet());
 
         model.addAttribute("matchingTags", matchingTags);
         model.addAttribute("matchingTagIds", matchingTagIds);
         model.addAttribute("selectedTags", tagService.getTagsByIds(filter.getTagId()));
         model.addAttribute("matchingAuthors", matchingAuthors);
-        model.addAttribute("matchingAuthorSet", Set.copyOf(matchingAuthors));
+        model.addAttribute("matchingAuthorIds", matchingAuthorIds);
+        model.addAttribute("selectedAuthors", userService.getAuthorsByIds(filter.getAuthorId()));
 
         model.addAttribute("posts", page.getContent());
         model.addAttribute("totalPosts", page.getTotalElements());
@@ -90,8 +98,7 @@ public class PostController {
         return "posts/details";
     }
 
-    // Draft
-
+    // Drafts
     @GetMapping("/drafts")
     public String listDrafts(Model model) {
 
@@ -100,16 +107,18 @@ public class PostController {
         return "posts/drafts";
     }
 
-    // Post Creation
+    //  Create Post
     @GetMapping("/posts/create")
     public String showCreateForm(Model model) {
 
-        PostsReqDto postForm = new PostsReqDto();
+        PostsReqDto postForm = postService.newPostForm();
         model.addAttribute("postForm", postForm);
         prepareForm(model, postForm, "/posts", "/posts/refresh", "Create Post");
 
         return "posts/create";
     }
+
+    //
 
     @PostMapping("/posts/refresh")
     public String refreshCreateForm(@ModelAttribute("postForm") PostsReqDto postForm,
@@ -124,6 +133,7 @@ public class PostController {
         return "posts/create";
     }
 
+    //Save Post
     @PostMapping("/posts")
     public String savePost(@Valid @ModelAttribute("postForm") PostsReqDto postForm,
                            BindingResult bindingResult,
@@ -149,7 +159,7 @@ public class PostController {
         return redirectAfterSave(savedPost);
     }
 
-    //  Edit Post
+    //  Edit/ Update Post
 
     @GetMapping("/posts/{id}/edit")
     public String showEditForm(@PathVariable Long id, Model model) {
@@ -204,7 +214,7 @@ public class PostController {
         return redirectAfterSave(updatedPost);
     }
 
-    // Delete Post
+    //  Delete Post
 
     @PostMapping("/posts/{id}/delete")
     public String deletePost(@PathVariable Long id, RedirectAttributes redirectAttributes) {
@@ -216,7 +226,7 @@ public class PostController {
         return "redirect:/";
     }
 
-    // Helpers
+    //  Helpers
 
     private void prepareForm(Model model, PostsReqDto form,
                              String formAction, String refreshAction, String pageTitle) {
@@ -229,6 +239,7 @@ public class PostController {
         model.addAttribute("matchingTags", matchingTags);
         model.addAttribute("matchingTagIds", matchingTagIds);
         model.addAttribute("selectedTags", tagService.getTagsByIds(form.getTagIds()));
+        model.addAttribute("authorOptions", postService.getAuthorOptions());
         model.addAttribute("formAction", formAction);
         model.addAttribute("refreshAction", refreshAction);
         model.addAttribute("pageTitle", pageTitle);
@@ -253,8 +264,8 @@ public class PostController {
         List<String> params = new ArrayList<>();
 
         addParam(params, "search", filter.getSearch());
-        for (String authorName : filter.getAuthor()) {
-            addParam(params, "author", authorName);
+        for (Long authorId : filter.getAuthorId()) {
+            addParam(params, "authorId", String.valueOf(authorId));
         }
         for (Long tagId : filter.getTagId()) {
             addParam(params, "tagId", String.valueOf(tagId));
@@ -268,7 +279,6 @@ public class PostController {
         addParam(params, "tagSearch", filter.getTagSearch());
         addParam(params, "authorSearch", filter.getAuthorSearch());
 
-        // "Newest first" is the default sorting on home page
         if ("asc".equals(filter.getOrder())) {
             addParam(params, "order", "asc");
         }

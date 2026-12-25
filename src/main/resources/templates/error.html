@@ -8,8 +8,10 @@
 <body>
 <div th:replace="~{fragments/header :: header}"></div>
 
-<h2 th:text="${errorTitle}">Error</h2>
-<p class="error" th:text="${message}">Something went wrong.</p>
+<h2 th:text="${errorTitle} ?: ${error} ?: 'Error'">Error</h2>
+<p class="error" th:text="${message} ?: 'Something went wrong, or you do not have permission to do that.'">
+    Something went wrong.
+</p>
 <p><a th:href="@{/}">Back to home</a></p>
 
 <div th:replace="~{fragments/footer :: footer}"></div>

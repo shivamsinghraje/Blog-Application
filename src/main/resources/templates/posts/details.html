@@ -23,10 +23,11 @@
 <div class="content" th:text="${post.content}">Content</div>
 
 <p>
-    <a th:href="@{|/posts/${post.id}/edit|}">Edit Post</a> |
+    <a th:if="${post.canManage}" th:href="@{|/posts/${post.id}/edit|}">Edit Post</a>
+    <span th:if="${post.canManage}"> | </span>
     <a th:href="@{/}">Back to list</a>
 </p>
-<form th:action="@{|/posts/${post.id}/delete|}" method="post"
+<form th:if="${post.canManage}" th:action="@{|/posts/${post.id}/delete|}" method="post"
       onsubmit="return confirm('Delete this post and all its comments?');">
     <button type="submit">Delete Post</button>
 </form>
@@ -42,11 +43,15 @@
         <span class="meta" th:text="${#temporals.format(comment.createdAt, 'dd MMM yyyy, HH:mm')}">Date</span>
     </p>
     <p th:text="${comment.comment}">Comment</p>
-    <a th:href="@{|/comments/${comment.id}/edit|}">Edit</a>
-    <form th:action="@{|/comments/${comment.id}/delete|}" method="post" class="inline"
-          onsubmit="return confirm('Delete this comment?');">
-        <button type="submit">Delete</button>
-    </form>
+
+    <!-- Only the post owner or an admin sees these (CommentService enforces it as well) -->
+    <th:block th:if="${post.canManage}">
+        <a th:href="@{|/comments/${comment.id}/edit|}">Edit</a>
+        <form th:action="@{|/comments/${comment.id}/delete|}" method="post" class="inline"
+              onsubmit="return confirm('Delete this comment?');">
+            <button type="submit">Delete</button>
+        </form>
+    </th:block>
 </div>
 
 <h3>Add a comment</h3>

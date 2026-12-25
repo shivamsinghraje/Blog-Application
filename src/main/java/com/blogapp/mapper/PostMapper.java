@@ -26,7 +26,7 @@ public class PostMapper {
         PostsResDto dto = new PostsResDto();
 
         dto.setId(post.getId());
-        dto.setAuthor(post.getAuthor());
+        dto.setAuthor(post.getUser().getName());
         dto.setContent(post.getContent());
         dto.setExcerpt(post.getExcerpt());
         dto.setTitle(post.getTitle());
@@ -62,11 +62,11 @@ public class PostMapper {
         return post;
     }
 
+
     public void updatePostFields(Post post, PostsReqDto dto) {
 
         post.setTitle(dto.getTitle().trim());
         post.setContent(dto.getContent());
-        post.setAuthor(dto.getAuthor().trim());
         post.setIsPublished(Boolean.TRUE.equals(dto.getIsPublished()));
         post.setPublishedAt(dto.getPublishedAt());
     }
@@ -77,7 +77,7 @@ public class PostMapper {
 
         dto.setTitle(post.getTitle());
         dto.setContent(post.getContent());
-        dto.setAuthor(post.getAuthor());
+        dto.setAuthorId(post.getUser().getId());
         dto.setPublishedAt(post.getPublishedAt());
         dto.setIsPublished(post.getIsPublished());
 
